@@ -1,12 +1,12 @@
 import { EventEmitter } from "events";
 import * as SocketIOClient from "socket.io-client";
-import { v4 as uuid } from 'uuid';
 import { Options } from "./interfaces/options";
 import { IOutput } from "./interfaces/output";
 import { IProcessReplyPayload } from "./interfaces/output";
 import { Input } from "./interfaces/input";
 import { ITypingStatusPayload } from "./interfaces/typingStatus";
 import { shouldForceWebsockets } from "./helper/compatibility";
+import { generateUuid } from "./helper/uuid";
 
 export class SocketClient extends EventEmitter {
     public socketUrl: string;
@@ -25,8 +25,8 @@ export class SocketClient extends EventEmitter {
     private static createDefaultSocketOptions(): Options {
         return {
             channel: 'socket-client',
-            userId: `user-${uuid()}`,
-            sessionId: `session-${uuid()}`,
+            userId: `user-${generateUuid()}`,
+            sessionId: `session-${generateUuid()}`,
             testMode: false,
             emitWithAck: true,
             // connection behaviour
