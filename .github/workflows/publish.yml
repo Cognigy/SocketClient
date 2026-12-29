@@ -1,17 +1,19 @@
 # =============================================================================
 # @cognigy/socket-client - Publish to npm
 # =============================================================================
-# Triggered when a version tag (v*) is pushed.
+# Started by hand on master with the release tag to publish.
 # Builds the package and publishes to npm using trusted publishing (OIDC).
 # =============================================================================
 
 name: Publish to npm
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, for example v1.2.3"
+        required: true
+        type: string
 
 permissions:
   id-token: write # Required for npm trusted publishing (OIDC)
@@ -21,6 +23,7 @@ jobs:
   publish:
     name: Build and Publish
     runs-on: ubuntu-latest
+    environment: npm
 
     steps:
       # ----------------------------------------------------------------------
@@ -28,6 +31,23 @@ jobs:
       # ----------------------------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Verify the tag is reviewed code
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/master &&
+            ! git merge-base --is-ancestor HEAD refs/remotes/origin/v5-for-webchat-v3; then
+            echo "::error::$TAG is not on master or v5-for-webchat-v3"
+            exit 1
+          fi
+          if [ "${TAG#v}" != "$(node -p "require('./package.json').version")" ]; then
+            echo "::error::$TAG does not match the version in package.json"
+            exit 1
+          fi
 
       # ----------------------------------------------------------------------
       # Setup Node.js with npm registry (Node 24 includes npm 11.5.1+)
@@ -54,4 +74,9 @@ jobs:
       # Publish to npm using OIDC (no token needed)
       # ----------------------------------------------------------------------
       - name: Publish to npm
-        run: npm publish --access public
+        run: |
+          if [[ "$(node -p "require('./package.json').version")" == *-* ]]; then
+            npm publish --access public --tag beta
+          else
+            npm publish --access public
+          fi

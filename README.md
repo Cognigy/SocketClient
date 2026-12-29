@@ -86,3 +86,11 @@ const client = new SocketClient("https://socket.url", "socket-token", {
 | `reconnection`               | boolean | `true`                                 | if enabled, will try to reconnect if the connection is aborted                                                                             |
 | `reconnectionLimit`          | number  | `5`                                    | limit the maximum number of reconnection attempts, `0` means no limit                                                                      |
 | `enableInnerSocketHandshake` | boolean | `false`                                | If this is enabled, the session parameters (userId, sessionId, urlToken) will be transferred through the websocket instead of query params |
+
+## Release
+
+1. Bump the version with `npm version <version> --no-git-tag-version` in a PR and merge it. 4.x goes to `master`, 5.0.0 betas go to `v5-for-webchat-v3`.
+2. Tag the merged commit and push the tag: `git tag v4.9.4 <commit>` and `git push origin v4.9.4`.
+3. Publish it: `gh workflow run publish.yml --ref master -f tag=v4.9.4`. Always start it on `master`, also for a beta.
+
+The publish job runs in the `npm` environment, which only accepts `master`, and it refuses a tag that is not on `master` or `v5-for-webchat-v3`. Versions like `5.0.0-beta.27` go to the `beta` dist-tag.
